@@ -1,0 +1,893 @@
+PRACTICAL 1(A) : Document Indexing and Retrieval - Inverted Index
+print("USER || 39036")
+documents = {
+    1: "User 1 scored a century in the match",
+    2: "User 2 hit a double century",
+    3: "User 1 and User 2 are top batsmen",
+    4: "User 3 is a fast bowler"
+}
+def build_inverted_index(documents):
+    inverted_index = {}
+    for doc_id, text in documents.items():
+        words = text.lower().split()
+        for word in words:
+            if word not in inverted_index:
+                inverted_index[word] = []
+            if doc_id not in inverted_index[word]:
+                inverted_index[word].append(doc_id)
+    return inverted_index
+
+index = build_inverted_index(documents)
+print("Inverted Index:\n")
+for term, doc_list in index.items():
+    print(term, "->", doc_list)
+
+PRACTICAL 1(B) : Document Indexing and Retrieval - Search
+documents = {
+    1: "User 1 scored 75 runs in the cricket match",
+    2: "User 2 took 3 wickets in the tournament",
+    3: "User 3 hit a six in the final over",
+    4: "User 4 played as a wicketkeeper batsman",
+    5: "User 5 is the captain of the cricket team"
+}
+constructed_index = {}
+for doc_id, text in documents.items():
+    words = text.lower().split()
+    constructed_index[doc_id] = words
+
+def search(query):
+    query = query.lower()
+    result = []
+    for doc_id, words in constructed_index.items():
+        if query in words:
+            result.append(doc_id)
+    if result:
+        return result
+    else:
+        return "No documents found"
+
+word = input("Enter player name or cricket term to search: ")
+result = search(word)
+print("\nDocuments containing the word:", result)
+print("\nUser 1")
+print("User 2")
+print("User 3")
+print("User 4")
+print("User 5")
+
+PRACTICAL 2(A) : Retrieval Models - Boolean Retrieval
+docs = {
+    1: "User 1 scored a century in cricket",
+    2: "User 2 took wickets in cricket match",
+    3: "User 3 hit six and scored runs",
+    4: "User 4 is a wicketkeeper batsman",
+    5: "User 5 is captain in cricket tournament"
+}
+index = {}
+for doc_id, text in docs.items():
+    for word in text.lower().split():
+        index.setdefault(word, set()).add(doc_id)
+
+query = input("Enter Boolean query (example: ali cricket): ").lower().split()
+
+result = set(index.get(query[0], []))
+for word in query[1:]:
+    result = result & index.get(word, set())
+
+print("\nDocuments matching query:", result)
+print("\nUser 1")
+print("User 2")
+print("User 3")
+print("User 4")
+print("User 5")
+
+PRACTICAL 2(B) : Retrieval Models - TF-IDF
+import math
+
+docs = {
+    1: "User 1 scored century",
+    2: "User 2 took wickets",
+    3: "User 3 scored runs",
+    4: "User 4 wicketkeeper batsman",
+    5: "User 5 captain cricket"
+}
+query = input("Enter search query: ").lower().split()
+N = len(docs)
+print("\nTF-IDF Scores:\n")
+for doc_id, text in docs.items():
+    score = 0
+    words = text.lower().split()
+    for word in query:
+        tf = words.count(word)
+        df = sum(word in d.lower().split() for d in docs.values())
+        if df != 0:
+            idf = math.log(N / df)
+            score += tf * idf
+    print("Doc", doc_id, "Score:", round(score, 3))
+
+print("\nUser 1")
+print("User 2")
+print("User 3")
+print("User 4")
+print("User 5")
+
+PRACTICAL 3 : Spelling Correction in IR System
+import difflib
+
+docs = {
+    1: "User 1 scored a century in cricket match",
+    2: "User 2 took wickets in tournament",
+    3: "User 3 hit six and scored runs",
+    4: "User 4 is a wicketkeeper batsman",
+    5: "User 5 is captain of cricket team"
+}
+index = {}
+for doc_id, text in docs.items():
+    for word in text.lower().split():
+        index.setdefault(word, set()).add(doc_id)
+
+def correct(word):
+    vocabulary = index.keys()
+    match = difflib.get_close_matches(word.lower(), vocabulary, n=1)
+    return match[0] if match else word
+
+def search(query):
+    words = query.lower().split()
+    corrected_words = [correct(w) for w in words]
+    print("\nCorrected Query:", " ".join(corrected_words))
+    result = index.get(corrected_words[0], set())
+    for w in corrected_words[1:]:
+        result = result & index.get(w, set())
+    return result
+
+user_query = input("Enter cricket player name or term: ")
+result = search(user_query)
+if result:
+    print("Document IDs found:", result)
+else:
+    print("No documents found")
+
+print("\nUser 1")
+print("User 2")
+print("User 3")
+print("User 4")
+print("User 5")
+
+PRACTICAL 4 : Evaluation Metrics for IR System
+retrieved_list = [1, 2, 3, 4, 5]
+retrieved = set(retrieved_list)
+relevant = {1, 3, 5}
+
+print("Ranked Retrieved Documents:", retrieved_list)
+print("Relevant Documents:", relevant)
+
+tp = len(retrieved & relevant)
+precision = tp / len(retrieved) if retrieved else 0
+recall = tp / len(relevant) if relevant else 0
+if precision + recall != 0:
+    f1 = 2 * precision * recall / (precision + recall)
+else:
+    f1 = 0
+
+print("\n--- Evaluation Metrics ---")
+print("True Positives:", tp)
+print("Precision:", round(precision, 3))
+print("Recall:", round(recall, 3))
+print("F1-Score:", round(f1, 3))
+
+hits = 0
+sum_precision = 0
+for i, doc in enumerate(retrieved_list):
+    if doc in relevant:
+        hits += 1
+        sum_precision += hits / (i + 1)
+average_precision = sum_precision / len(relevant) if relevant else 0
+
+print("\n--- Ranking Evaluation ---")
+print("Average Precision:", round(average_precision, 3))
+print("\nUser 1")
+print("User 2")
+print("User 3")
+print("User 4")
+print("User 5")
+
+PRACTICAL 5(A) : Text Categorization - Manual Naive Bayes
+docs=[("User 1 played amazing cricket match","positive"),
+("User 2 bowled badly in match","negative"),
+("User 3 hit fantastic six","positive"),
+("User 4 dropped easy catch","negative"),
+("User 5 is a great captain","positive")]
+
+counts={"positive":{},"negative":{}}
+for text,label in docs:
+    for word in text.lower().split():
+        counts[label][word]=counts[label].get(word,0)+1
+
+def predict(text):
+    words=text.lower().split()
+    scores={}
+    for c in ["positive","negative"]:
+        score=1
+        for w in words:
+            score*=(counts[c].get(w,0)+1)
+        scores[c]=score
+    return max(scores,key=scores.get)
+
+user_input=input("Enter cricket sentence: ")
+result=predict(user_input)
+print("Manual Model Prediction:",result)
+print("User 1")
+print("User 2")
+print("User 3")
+print("User 4")
+print("User 5")
+
+PRACTICAL 5(B) : Text Categorization - Sklearn Naive Bayes
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, classification_report
+
+docs=[("User 1 played amazing cricket match","positive"),
+("User 2 bowled badly in match","negative"),
+("User 3 hit fantastic six","positive"),
+("User 4 dropped easy catch","negative"),
+("User 5 is a great captain","positive")]
+
+texts=[text for text,label in docs]
+labels=[1 if label=="positive" else 0 for text,label in docs]
+
+vectorizer=CountVectorizer()
+X=vectorizer.fit_transform(texts).toarray()
+
+X_train,X_test,y_train,y_test=train_test_split(X,labels,test_size=0.4,random_state=42)
+
+model=GaussianNB()
+model.fit(X_train,y_train)
+
+y_pred=model.predict(X_test)
+
+print("Accuracy:",round(accuracy_score(y_test,y_pred),3))
+print("Classification Report:")
+print(classification_report(y_test,y_pred,zero_division=0))
+print("User 1")
+print("User 2")
+print("User 3")
+print("User 4")
+print("User 5")
+
+PRACTICAL 6 : Clustering Algorithm (K-Means)
+print("USER || 39036")
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+from sklearn.metrics import silhouette_score
+import matplotlib.pyplot as plt
+
+documents = [
+    "information retrieval system",
+    "search engine ranking algorithm",
+    "machine learning improves search",
+    "football match results",
+    "cricket world cup tournament",
+    "sports news and scores"
+]
+
+vectorizer = TfidfVectorizer(stop_words='english')
+X = vectorizer.fit_transform(documents)
+
+kmeans = KMeans(n_clusters=2, random_state=42, n_init=10)
+labels = kmeans.fit_predict(X)
+
+print("\nDocument Clusters:")
+for i, doc in enumerate(documents):
+    print(doc, "-> Cluster", labels[i])
+
+score = silhouette_score(X, labels)
+print("Silhouette Score:", round(score,3))
+
+pca = PCA(n_components=2)
+reduced = pca.fit_transform(X.toarray())
+
+plt.figure()
+plt.scatter(reduced[:,0], reduced[:,1], c=labels)
+plt.title("K-Means Clustering of Documents")
+plt.xlabel("PCA 1")
+plt.ylabel("PCA 2")
+plt.show()
+
+PRACTICAL 7(A) : Web Crawling and Indexing - Robots.txt
+print("USER || 39036")
+import requests
+from urllib.robotparser import RobotFileParser
+from urllib.parse import urljoin
+import time
+
+base_url = "https://www.python.org"
+rp = RobotFileParser()
+rp.set_url(urljoin(base_url, "robots.txt"))
+rp.read()
+
+if rp.can_fetch("*", base_url):
+    print("Crawling Allowed\n")
+    response = requests.get(base_url)
+    print("Status Code:", response.status_code)
+    print("Page Fetched Successfully")
+    time.sleep(2)
+else:
+    print("Crawling Blocked by robots.txt")
+
+PRACTICAL 7(B) : Web Crawling and Indexing - BeautifulSoup
+import requests
+from bs4 import BeautifulSoup
+import matplotlib.pyplot as plt
+from collections import Counter
+
+url = "https://www.python.org"
+response = requests.get(url)
+soup = BeautifulSoup(response.text, "html.parser")
+
+title = soup.title.string
+print("\nTitle:", title)
+
+links = [link.get("href") for link in soup.find_all("a") if link.get("href")]
+print("Total Links Found:", len(links))
+
+text = soup.get_text().lower().split()
+freq = Counter(text)
+print("Top 5 Words:", freq.most_common(5))
+
+plt.figure()
+plt.bar(["Links Found", "Total Words"], [len(links), len(text)])
+plt.title("Web Crawler Index Statistics")
+plt.ylabel("Count")
+plt.show()
+
+PRACTICAL 8 : Link Analysis and Page Rank
+import numpy as np
+print("USER || 39036")
+
+pages = ["A", "B", "C", "D"]
+N = len(pages)
+
+M = np.array([
+    [0, 0, 1, 0],
+    [1, 0, 0, 0],
+    [1, 1, 0, 1],
+    [0, 0, 0, 0]
+], dtype=float)
+
+out_links = np.array([2, 1, 1, 1])
+
+for i in range(N):
+    M[:, i] = M[:, i] / out_links[i]
+
+d = 0.85
+PR = np.ones(N) / N
+
+iterations = 50
+for _ in range(iterations):
+    PR = (1 - d)/N + d * np.dot(M, PR)
+
+print("\nFinal PageRank Values:\n")
+for i in range(N):
+    print(pages[i], ":", round(PR[i], 4))
+
+PRACTICAL 9(A) : Learning to Rank - Pointwise (Linear Regression)
+import numpy as np
+import matplotlib.pyplot as plt
+
+X = np.array([
+    [3, 2],
+    [1, 3],
+    [2, 1],
+    [3, 3]
+])
+
+y = np.array([3, 1, 1, 4])
+
+X_bias = np.c_[np.ones(X.shape[0]), X]
+
+weights = np.linalg.inv(X_bias.T @ X_bias) @ X_bias.T @ y
+
+scores = X_bias @ weights
+print("Document Ranking Scores:\n")
+for i, s in enumerate(scores):
+    print(f"Doc {i+1} : {round(s, 2)}")
+print("\nUSER || 39036")
+
+docs = np.arange(1, len(scores) + 1)
+plt.figure()
+plt.bar(docs, scores)
+plt.xlabel("Document ID")
+plt.ylabel("Ranking Score")
+plt.title("Learning to Rank - Document Scores")
+plt.xticks(docs)
+plt.show()
+
+PRACTICAL 9(B) : Learning to Rank - Pairwise (RankSVM)
+from sklearn.svm import LinearSVC
+import numpy as np
+import matplotlib.pyplot as plt
+
+X = np.array([
+    [3, 2],
+    [1, 3],
+    [2, 1],
+    [3, 3]
+])
+
+y = np.array([1, 0, 0, 1])
+
+Xp, yp = [], []
+for i in range(len(X)):
+    for j in range(len(X)):
+        if y[i] != y[j]:
+            Xp.append(X[i] - X[j])
+            yp.append(1 if y[i] > y[j] else 0)
+
+Xp = np.array(Xp)
+yp = np.array(yp)
+
+model = LinearSVC()
+model.fit(Xp, yp)
+print("RankSVM model trained successfully\n")
+
+scores = model.decision_function(X)
+print("Document Ranking Scores:")
+for i, s in enumerate(scores):
+    print(f"Doc {i+1} : {round(s, 2)}")
+
+print("\nEnter new document feature values:")
+f1 = float(input("Feature 1 value: "))
+f2 = float(input("Feature 2 value: "))
+new_doc = np.array([[f1, f2]])
+new_score = model.decision_function(new_doc)
+print("\nNew Document Rank Score:", round(new_score[0], 2))
+print("\nUSER || 39036")
+
+docs = np.arange(1, len(scores) + 1)
+plt.figure()
+plt.bar(docs, scores)
+plt.xlabel("Document ID")
+plt.ylabel("RankSVM Score")
+plt.title("RankSVM - Document Ranking Scores")
+plt.xticks(docs)
+plt.show()
+
+PRACTICAL 10(A) : Text Summarization and Question Answering - Summarization
+import nltk
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize, sent_tokenize
+nltk.download('punkt')
+nltk.download('stopwords')
+
+text = """
+User 1 is a talented cricketer known for his powerful batting and fast bowling skills.
+He has played for several domestic teams and impressed fans with his consistency.
+In international cricket, User 1 has scored multiple centuries and taken key wickets.
+His performance in major tournaments has made him one of the most promising cricketers of his generation.
+Coaches praise his fitness, technique, and cricketing intelligence, making him a role model for young players.
+"""
+
+sentences = sent_tokenize(text)
+words = word_tokenize(text.lower())
+
+stop_words = set(stopwords.words("english"))
+freq = {}
+for w in words:
+    if w.isalpha() and w not in stop_words:
+        freq[w] = freq.get(w, 0) + 1
+
+scores = {}
+for s in sentences:
+    for w in word_tokenize(s.lower()):
+        if w in freq:
+            scores[s] = scores.get(s, 0) + freq[w]
+
+summary = sorted(scores, key=scores.get, reverse=True)[:2]
+print("Original Paragraph:\n", text)
+print("\nSummary:\n", " ".join(summary))
+print("\nUSER || 39036")
+
+PRACTICAL 10(B) : Text Summarization and Question Answering - QA System
+print("USER || 39036")
+
+knowledge_base = {
+    "who is user 1": "User 1 is a talented cricketer known for batting and bowling.",
+    "what is user 1 known for": "He is known for his powerful batting and fast bowling skills.",
+    "which teams does user 1 play for": "He has played for several domestic and international teams.",
+    "has user 1 scored centuries": "Yes, he has scored multiple centuries in international cricket.",
+    "why is user 1 famous": "He is famous for his performance in major cricket tournaments and consistency."
+}
+
+print("Ask a question about User 1 (type 'exit' to quit):")
+while True:
+    question = input("Your question: ").lower()
+    if question == "exit":
+        print("Bye!")
+        break
+    answer = knowledge_base.get(question, "Answer not found.")
+    print("Answer:", answer)
+
+
+**PRACTICAL 1(A) — Inverted Index**
+
+The code creates a dictionary of 4 documents, each being a cricket-related sentence. It then builds an **inverted index** — a structure where every unique word maps to a list of document IDs that contain it. It loops through each document, splits the text into words, and for each word checks if it's already in the index. If not, it creates a new entry. If the word is already there, it just adds the document ID.
+
+There is **no user input** here — everything is hardcoded.
+
+The **output** is a printed list like `sohel → [1, 3]`, meaning the word "sohel" appears in documents 1 and 3. Every word from all documents gets its own line showing which docs contain it.
+
+---
+
+**PRACTICAL 1(B) — Document Search**
+
+Same idea but now the user **types a word** to search (like "sohel" or "ali"). The code checks each document's word list to see if that word exists. If found, it returns the document IDs. If not found, it says "No documents found." Then it always prints the list of all 5 users at the end regardless.
+
+**Input:** a player name or cricket term  
+**Output:** list of document IDs that contain that word, followed by all 5 user names
+
+---
+
+**PRACTICAL 2(A) — Boolean AND Retrieval**
+
+The code builds an inverted index (same as 1A). The user types **two or more words** separated by space, like `ali cricket`. The code performs a Boolean AND — meaning it finds documents that contain ALL the typed words. It does this by taking the set of docs for the first word, then intersecting with sets for each remaining word.
+
+**Input:** `ali cricket`  
+**Output:** `{1, 2, 5}` — only documents that contain both "ali" AND "cricket"
+
+---
+
+**PRACTICAL 2(B) — TF-IDF Scoring**
+
+TF-IDF stands for Term Frequency × Inverse Document Frequency. For each document, the code calculates how important a query word is in that document relative to all documents. TF = how many times the word appears in that doc. IDF = log(total docs / docs containing the word) — rare words get higher scores. The final score is TF × IDF.
+
+**Input:** a search word like `scored`  
+**Output:** a score for each document — documents that contain the word get a non-zero score (like 0.916), others get 0.0. Higher score = more relevant.
+
+---
+
+**PRACTICAL 3 — Spelling Correction**
+
+The code uses Python's built-in `difflib` library which finds the closest matching string. When you type a misspelled word, it compares it against all words in the index vocabulary and picks the closest match. Then it searches using the corrected word.
+
+**Input:** misspelled query like `sohle centry`  
+**Output:** first shows the corrected query (`sohel century`), then shows which document IDs matched. If a corrected word still doesn't match any doc, it says "No documents found."
+
+---
+
+**PRACTICAL 4 — Evaluation Metrics**
+
+This practical measures how good a retrieval system is. The retrieved list is `[1,2,3,4,5]` and the truly relevant docs are `{1,3,5}`. It calculates:
+
+- **Precision** = correctly retrieved / total retrieved = 3/5 = 0.6 (60% of what we returned was actually relevant)
+- **Recall** = correctly retrieved / total relevant = 3/3 = 1.0 (we found 100% of relevant docs)
+- **F1-Score** = harmonic mean of precision and recall = 0.75
+- **Average Precision** = checks precision each time a relevant doc is hit in the ranked list
+
+**No user input.** Everything is hardcoded. Output shows all these metric values.
+
+---
+
+**PRACTICAL 5(A) — Manual Naive Bayes Classifier**
+
+The code trains a simple sentiment classifier manually. It counts how many times each word appears in positive vs negative documents. When you enter a new sentence, it multiplies the word counts for each category (with +1 smoothing to avoid zero), and whichever category gets a higher product score wins.
+
+**Input:** a cricket sentence like `User 1 played fantastic match`  
+**Output:** `Manual Model Prediction: positive` or `negative`
+
+---
+
+**PRACTICAL 5(B) — Sklearn Naive Bayes**
+
+Same idea but using scikit-learn's built-in tools. `CountVectorizer` converts text into a numeric matrix (word count vectors). The data is split 60% train / 40% test. `GaussianNB` is trained and then predicts on test data.
+
+**No user input** at runtime. Output shows **Accuracy** (e.g. 0.5 because the dataset is tiny) and a full **Classification Report** with precision, recall, F1-score per class.
+
+---
+
+**PRACTICAL 6 — K-Means Clustering**
+
+6 documents are converted to TF-IDF vectors. K-Means groups them into 2 clusters based on word similarity. Documents about search/IR go into one cluster, sports documents into another. PCA reduces the high-dimensional vectors to 2D just for visualization.
+
+**No user input.** Output shows each document followed by its cluster number (0 or 1), the **Silhouette Score** (how well-separated the clusters are — closer to 1 is better), and a **scatter plot** graph.
+
+---
+
+**PRACTICAL 7(A) — Robots.txt Crawling**
+
+The code checks python.org's `robots.txt` file to see if crawling is allowed. This is a web standard — websites use robots.txt to tell bots what they can/can't access. If allowed, it fetches the homepage and prints the HTTP status code.
+
+**No user input.** Output: `Crawling Allowed`, `Status Code: 200`, `Page Fetched Successfully`. If blocked it would say "Crawling Blocked."
+
+---
+
+**PRACTICAL 7(B) — Web Scraping with BeautifulSoup**
+
+The code fetches python.org and uses BeautifulSoup to parse the HTML. It extracts the page title, counts all hyperlinks, and counts word frequencies across all page text using Python's `Counter`.
+
+**No user input.** Output: the page title, total number of links found (e.g. 213), the top 5 most frequent words, and a **bar chart** comparing links found vs total words.
+
+---
+
+**PRACTICAL 8 — PageRank**
+
+PageRank is Google's original algorithm. Pages A, B, C, D link to each other. The adjacency matrix M represents who links to whom. The algorithm runs 50 iterations of the formula: `PR = (1-d)/N + d × M × PR` where d=0.85 is the damping factor (probability of following a link vs jumping randomly). Page C gets the highest rank because most pages link to it.
+
+**No user input.** Output: final PageRank scores for A, B, C, D (e.g. C: 0.3941 is highest, D: 0.0375 is lowest since nobody links to D).
+
+---
+
+**PRACTICAL 9(A) — Pointwise Learning to Rank**
+
+Each document has 2 features (like TF score, BM25 score) and a relevance label (1–4). The code uses the **Normal Equation** (a closed-form linear regression formula) to find the best weights that map features to relevance scores. No gradient descent — it solves it directly with matrix math.
+
+**No user input.** Output: a predicted ranking score for each document and a **bar chart** showing scores. Doc 4 scores highest because it has the highest relevance label.
+
+---
+
+**PRACTICAL 9(B) — Pairwise RankSVM**
+
+Instead of scoring documents individually, this creates pairs — for every pair where one doc is more relevant than another, it creates a training example (difference of their feature vectors). An SVM is trained on these pairs to learn which direction in feature space means "more relevant." Then it scores all documents.
+
+**Input at runtime:** you type Feature 1 and Feature 2 values for a new document  
+**Output:** scores for all 4 docs, then the predicted rank score for your new document, plus a bar chart
+
+---
+
+**PRACTICAL 10(A) — Extractive Text Summarization**
+
+The code tokenizes a paragraph into sentences and words. It removes stopwords (common words like "the", "is", "a") and counts word frequencies. Each sentence gets a score = sum of frequencies of its non-stopword words. The top 2 highest-scoring sentences are selected as the summary.
+
+**No user input.** Output: the full original paragraph, then the 2 most important sentences as the summary.
+
+---
+
+**PRACTICAL 10(B) — Rule-Based Question Answering**
+
+A simple QA system using a Python dictionary as a knowledge base. The user types a question, it's converted to lowercase, and looked up directly in the dictionary. If an exact match is found, it returns the answer. If not, it says "Answer not found." The loop continues until you type "exit."
+
+**Input:** questions like `who is user 1` or `has user 1 scored centuries`  
+**Output:** the corresponding answer from the knowledge base, or "Answer not found" if the question isn't recognized
+
+
+PRACTICAL 1: Web3 JS Testnet Connection
+Pre-Requirements
+1.	Go to https://nodejs.org → Download LTS version → Install it
+2.	Open terminal and verify: node -v and npm -v
+3.	Go to https://infura.io → Sign up / Sign in
+4.	Go to INFURA RPC → Ethereum network → Unselect Mainnet and Hoodi → Select Sepolia → Save
+5.	Copy your Sepolia URL: https://sepolia.infura.io/v3/YOUR_KEY
+Project Setup
+6.	Create a new folder → Open it in VS Code
+7.	Open terminal → Run: npm init -y
+8.	Run: npm install web3
+9.	Create file p1.js → Paste the code below:
+import Web3 from "web3";
+const RPC_URL = "https://sepolia.infura.io/v3/YOUR_KEY";
+const web3 = new Web3(RPC_URL);
+async function getTestnetInfo() {
+  try {
+    const clientVersion = await web3.eth.getNodeInfo();
+    const blockNumber = await web3.eth.getBlockNumber();
+    console.log("Connected Successfully!");
+    console.log("Client Version:", clientVersion);
+    console.log("Current Block Number:", blockNumber);
+  } catch (error) { console.error("Error:", error.message); }
+}
+getTestnetInfo();
+10.	Open package.json → Change type to: "type": "module"
+11.	Run: node p1.js
+12.	Output: Connected Successfully! + Client Version + Block Number
+
+PRACTICAL 2: Web3 JS Wallet Balance
+13.	Go to https://infura.io → INFURA RPC → Sepolia → Copy your URL
+14.	Get a wallet address from Ganache (or use any Ethereum address)
+15.	Create file p2.js in VS Code → Paste the code below:
+import Web3 from "web3";
+const RPC_URL = "https://sepolia.infura.io/v3/YOUR_KEY";
+const ADDRESS = "YOUR_WALLET_ADDRESS";
+const web3 = new Web3(RPC_URL);
+async function getBalance() {
+  const balanceWei = await web3.eth.getBalance(ADDRESS);
+  const balanceEther = web3.utils.fromWei(balanceWei, "ether");
+  console.log("Address:", ADDRESS);
+  console.log("Balance in Wei:", balanceWei);
+  console.log("Balance in Ether:", balanceEther, "ETH");
+}
+getBalance();
+16.	Make sure package.json has: "type": "module"
+17.	Run: node p2.js
+18.	Output: Address + Balance in Wei + Balance in Ether
+
+PRACTICAL 3: IPFS File Upload and CID
+19.	Go to https://ipfs.tech → Docs → Get Started → IPFS Desktop App
+20.	Click on Windows → Download the .exe file → Install it
+21.	Open IPFS Desktop App
+22.	Go to Files tab → Click Import → Select any file from your computer
+23.	After upload, click the 3 dots next to the file → Click Copy CID
+24.	Note down the CID (starts with Qm...)
+25.	To verify: Open browser → Go to https://ipfs.io/ipfs/YOUR_CID
+
+PRACTICAL 4: Ethereum Test Ether Transfer using Web3 JS
+26.	Download and install Ganache from https://trufflesuite.com/ganache
+27.	Open Ganache → Click Quickstart → Note RPC URL: http://127.0.0.1:7545
+28.	Copy Account 1 Private Key and Account 2 Address from Ganache
+29.	Create a new folder → Open in VS Code
+30.	Run: npm init -y
+31.	Run: npm install web3 dotenv
+32.	Create .env file → Write:
+RPC_URL=http://127.0.0.1:7545
+PRIVATE_KEY=0xYOUR_PRIVATE_KEY
+33.	Create index.js → Paste the code below:
+require("dotenv").config();
+const { Web3 } = require("web3");
+const web3 = new Web3(process.env.RPC_URL);
+const privateKey = process.env.PRIVATE_KEY;
+const senderAccount = web3.eth.accounts.privateKeyToAccount(privateKey);
+web3.eth.accounts.wallet.add(senderAccount);
+const receiverAddress = "ACCOUNT2_ADDRESS_FROM_GANACHE";
+async function transferEther() {
+  const nonce = await web3.eth.getTransactionCount(senderAccount.address);
+  const tx = { from: senderAccount.address, to: receiverAddress,
+    value: web3.utils.toWei("3", "ether"), gas: 21000,
+    gasPrice: web3.utils.toWei("20", "gwei"), nonce };
+  const signedTx = await web3.eth.accounts.signTransaction(tx, privateKey);
+  const receipt = await web3.eth.sendSignedTransaction(signedTx.rawTransaction);
+  console.log("Transaction successful");
+  console.log("Hash:", receipt.transactionHash);
+}
+transferEther();
+34.	Run: node index.js
+35.	Output: Transaction successful + Hash
+36.	Verify in Ganache: Account 1 balance reduced, Account 2 balance increased by 3 ETH
+
+PRACTICAL 5: Docker & Blockchain Tools Installation (Linux VM)
+Note: All commands run in Linux/Ubuntu VM terminal
+37.	sudo apt update
+38.	sudo apt install ca-certificates curl
+39.	sudo install -m 0755 -d /etc/apt/keyrings
+40.	sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+41.	sudo chmod a+r /etc/apt/keyrings/docker.asc
+42.	sudo tee /etc/apt/sources.list.d/docker.sources <<EOF Types: deb URIs: https://download.docker.com/linux/ubuntu Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") Components: stable Signed-By: /etc/apt/keyrings/docker.asc EOF
+43.	sudo apt update
+44.	sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+45.	sudo systemctl start docker
+46.	sudo systemctl status docker  (verify it is running)
+47.	sudo docker run hello-world  (verify docker works)
+48.	sudo usermod -aG docker $USER
+49.	cat /etc/group | grep docker
+50.	curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+51.	. "$HOME/.nvm/nvm.sh"
+52.	nvm install 24
+53.	node -v and npm -v  (verify)
+54.	sudo apt install default-jre
+55.	java -version  (verify)
+56.	sudo apt-get install git
+57.	sudo apt-get install curl
+58.	sudo apt install docker-compose-plugin
+59.	sudo apt-get install jq
+60.	mkdir fabric && cd fabric
+61.	curl -sSLO https://raw.githubusercontent.com/hyperledger/fabric/main/scripts/install-fabric.sh && chmod +x install-fabric.sh
+62.	./install-fabric.sh -h  (verify)
+63.	./install-fabric.sh docker samples binary
+
+PRACTICAL 6: Hyperledger Fabric Local Network Setup (Linux VM)
+Note: Run in Linux VM terminal after Practical 5 is done
+64.	docker ps  (verify docker is running)
+65.	cd ~/fabric/fabric-samples/test-network
+66.	./network.sh down  (clean any previous setup)
+67.	./network.sh up createChannel -ca
+68.	docker ps  (verify containers are running - you should see multiple containers)
+
+PRACTICAL 7: Smart Contract Event Handling
+Setup
+69.	Open Ganache → Click Quickstart → Note: RPC URL http://127.0.0.1:7545, Chain ID 1337
+70.	Copy any Private Key from Ganache
+71.	Open MetaMask Chrome Extension → Add Custom Network:
+  Network Name: localhost 7545
+  RPC URL: http://127.0.0.1:7545
+  Chain ID: 1337
+  Currency: ETH
+72.	MetaMask → Add Wallet → Import → Paste Private Key from Ganache
+Deploy Contract in Remix
+73.	Open https://remix.ethereum.org
+74.	Create file Event.sol → Paste code:
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract EventExample {
+  event ActionPerformed(address indexed user, string action);
+  function performAction(string memory _action) public {
+    emit ActionPerformed(msg.sender, _action); } }
+75.	Compile with version 0.8.0
+76.	Deploy → Environment: Injected Provider MetaMask → Connect MetaMask → Deploy → Confirm in MetaMask
+77.	Copy the Contract Address after deployment
+Node Project Setup
+78.	Create folder → Open in VS Code → Run: npm init -y
+79.	Run: npm install web3
+80.	Create file listen.js → Paste code:
+const { Web3 } = require('web3');
+const web3 = new Web3('http://127.0.0.1:7545');
+const contractAddress = "YOUR_CONTRACT_ADDRESS";
+const contractABI = [{ anonymous: false,
+  inputs: [{indexed: true, name: "user", type: "address"},
+  {indexed: false, name: "action", type: "string"}],
+  name: "ActionPerformed", type: "event"}];
+const contract = new web3.eth.Contract(contractABI, contractAddress);
+async function getEvents() {
+  const events = await contract.getPastEvents("ActionPerformed",
+    { fromBlock: 0, toBlock: "latest" });
+  events.forEach((event) => {
+    console.log("User:", event.returnValues.user);
+    console.log("Action:", event.returnValues.action); }); }
+getEvents();
+Emit Event and Listen
+81.	Go back to Remix → Under deployed contract → Enter text in performAction field (e.g. EXAM TEST)
+82.	Click Transact → Confirm in MetaMask
+83.	Go to VS Code terminal → Run: node listen.js
+84.	Output: User Address + Action printed
+
+PRACTICAL 8: MetaMask Enabled Web DApp
+Setup Ganache + MetaMask
+85.	Open Ganache → Quickstart → Note RPC: http://127.0.0.1:7545, Chain ID: 1337
+86.	Copy a Private Key from Ganache
+87.	Open MetaMask → Add Custom Network (same as Practical 7)
+88.	MetaMask → Account → Import Account → Paste Private Key from Ganache
+Deploy Contract in Remix
+89.	Open https://remix.ethereum.org
+90.	Create folder web3-dapp → Create file samshaks.sol → Paste code:
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+contract Samshaks {
+  string public groupName = "";
+  function showName() public {
+    groupName = "SAMSHAKS"; } }
+91.	Compile with version 0.8.20
+92.	Deploy → Environment: Injected Provider - MetaMask → Connect MetaMask → Deploy → Confirm in MetaMask
+93.	Copy the Contract Address
+Create Frontend HTML
+94.	Create file index.html → Paste code (replace CONTRACT_ADDRESS with your address):
+<!DOCTYPE html>
+<html><head><title>DApp</title>
+<script src="https://cdn.jsdelivr.net/npm/web3/dist/web3.min.js"></script></head>
+<body><h2>My Web3 DApp</h2>
+<button onclick="connectWallet()">Connect Wallet</button><br><br>
+<button onclick="getName()">Show Group Name</button>
+<p id="result"></p>
+<script>
+let contract; let account;
+const contractAddress = "YOUR_CONTRACT_ADDRESS";
+const abi = [
+  {inputs:[],name:"showName",outputs:[],stateMutability:"nonpayable",type:"function"},
+  {inputs:[],name:"groupName",outputs:[{internalType:"string",name:"",type:"string"}],stateMutability:"view",type:"function"}
+];
+async function connectWallet() {
+  if (window.ethereum) {
+    await window.ethereum.request({ method: 'eth_requestAccounts' });
+    window.web3 = new Web3(window.ethereum);
+    const accounts = await web3.eth.getAccounts();
+    account = accounts[0];
+    contract = new web3.eth.Contract(abi, contractAddress);
+    alert("Wallet Connected"); } }
+async function getName() {
+  await contract.methods.showName().send({ from: account });
+  const name = await contract.methods.groupName().call();
+  document.getElementById("result").innerText = name; }
+</script></body></html>
+95.	Open index.html in browser (double click the file)
+96.	Click Connect Wallet → MetaMask popup will appear → Connect
+97.	Click Show Group Name → MetaMask will ask to confirm transaction → Confirm
+98.	Output: SAMSHAKS appears on the page
+
+
+Below are 8 Web3 practicals with short descriptions:
+Practical 1 - Web3 JS Testnet Connection: Connect to Ethereum Sepolia Testnet using Infura RPC URL, fetch block number, client version and node info using Web3 JS.
+Practical 2 - Web3 JS Wallet Balance: Use Infura Sepolia URL and a wallet address to fetch and display balance in Wei and Ether using Web3 JS.
+Practical 3 - IPFS File Upload and CID: Upload a file to IPFS using IPFS Desktop App and get its CID (Content Identifier).
+Practical 4 - Ethereum Ether Transfer: Open Ganache, use private key and Web3 JS to sign and send ETH from one account to another, display transaction hash.
+Practical 5 - Docker and Blockchain Tools Installation: On a Linux VM, install Docker, Node.js, Java, Git, jq and Hyperledger Fabric tools using terminal commands.
+Practical 6 - Hyperledger Fabric Network Setup: On Linux VM, navigate to fabric-samples/test-network and run network.sh commands to start a local Hyperledger Fabric blockchain network.
+Practical 7 - Smart Contract Event Handling: Deploy a Solidity contract in Remix with Ganache and MetaMask, emit events, then fetch those events using Web3 JS in Node.js.
+Practical 8 - MetaMask Enabled Web DApp: Deploy a Solidity contract in Remix, create an HTML page that connects MetaMask wallet and calls contract functions from the browser.
+I will give you a question below. Just tell me: "Your question belongs to Practical [number]". My question is:
